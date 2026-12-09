@@ -1,0 +1,147 @@
+{
+  "_meta": {
+    "plan_id": "segment-android-e2e",
+    "plugin": "appsflyer-segment-android-plugin",
+    "version": "1.0.0",
+    "description": "Minimal local E2E for appsflyer-segment-android-plugin segmenttestapp. Covers cold launch (incl. custom event E2E-004) and background deep link open (E2E-002).",
+    "platforms": ["android"],
+    "schema_version": "1.0.0",
+    "tooling_contract_ref": "E2E-001, E2E-002, E2E-004"
+  },
+
+  "config": {
+    "android": {
+      "package_name": "com.appsflyer.segment.app",
+      "activity": ".MainActivity",
+      "apk_path": "segmenttestapp/build/outputs/apk/debug/segmenttestapp-debug.apk",
+      "build_cmd": "make sample"
+    }
+  },
+
+  "phases": [
+    {
+      "id": "phase_1",
+      "name": "Cold launch coverage",
+      "scenario_ref": "E2E-001",
+      "description": "Fresh install. SDK start, conversion callback, auto events, custom event params, auto-run complete.",
+      "requires_fresh_install": true,
+      "wait_after_launch_sec": 60,
+      "checks": [
+        {
+          "id": "sdk_started",
+          "description": "startSDK returns SUCCESS",
+          "type": "log_contains",
+          "pattern": "[AF_QA][startSDK] result: SUCCESS",
+          "fail_action": "abort"
+        },
+        {
+          "id": "is_first_launch_true",
+          "description": "onInstallConversionData fires with is_first_launch=true",
+          "type": "log_contains",
+          "pattern": "[AF_QA][CALLBACK][onInstallConversionData] received: {is_first_launch=true",
+          "fail_action": "abort"
+        },
+        {
+          "id": "pre_start_apis_complete",
+          "description": "Pre-start auto APIs ran",
+          "type": "log_contains",
+          "pattern": "[AF_QA][AUTO_APIS] --- Pre-start auto APIs complete ---"
+        },
+        {
+          "id": "post_start_apis_complete",
+          "description": "Post-start auto APIs ran",
+          "type": "log_contains",
+          "pattern": "[AF_QA][AUTO_APIS] --- Post-start auto APIs complete ---"
+        },
+        {
+          "id": "get_appsflyer_uid",
+          "description": "getAppsFlyerUID returns a value",
+          "type": "log_contains",
+          "pattern": "[AF_QA][getAppsFlyerUID] result:"
+        },
+        {
+          "id": "event_af_demo_launch",
+          "description": "af_demo_launch event fires",
+          "type": "log_contains",
+          "pattern": "[AF_QA][logEvent(af_demo_launch)] result:"
+        },
+        {
+          "id": "event_af_purchase",
+          "description": "af_purchase event fires",
+          "type": "log_contains",
+          "pattern": "[AF_QA][logEvent: af_purchase sent] result:"
+        },
+        {
+          "id": "event_af_content_view",
+          "description": "af_content_view event fires",
+          "type": "log_contains",
+          "pattern": "[AF_QA][logEvent: af_content_view sent] result:"
+        },
+        {
+          "id": "auto_run_complete",
+          "description": "Auto-run finished",
+          "type": "log_contains",
+          "pattern": "[AF_QA][AUTO_APIS] --- Auto run complete ---"
+        },
+        {
+          "id": "custom_event_logged",
+          "description": "Custom purchase event with nested params is logged",
+          "type": "log_contains",
+          "pattern": "[AF_QA][logEvent] name=af_qa_custom_purchase params={af_revenue:19.99,af_currency:USD,af_content_id:sku_42,is_promo:true,metadata:{campaign:rc_e2e,tier:gold}}"
+        },
+        {
+          "id": "no_fatal_errors",
+          "description": "No fatal exceptions or SDK start errors in logs",
+          "type": "absent",
+          "patterns": ["FATAL EXCEPTION", "Fatal Exception", "[AF_QA][startSDK] error:", "[AF_QA][logEvent] error:"]
+        }
+      ]
+    },
+
+    {
+      "id": "phase_2",
+      "name": "Deep link from background",
+      "scenario_ref": "E2E-002",
+      "description": "Background the sample app and trigger afqa-segment://deeplink via ACTION_VIEW.",
+      "requires_fresh_install": false,
+      "wait_after_trigger_sec": 20,
+      "deep_link_url": "afqa-segment://deeplink?deep_link_value=qa_deeplink_bg&af_sub1=background_test&pid=testmedia&c=deeplink_test",
+      "pre_actions": {
+        "android": ["adb shell -n input keyevent KEYCODE_HOME && sleep 6"]
+      },
+      "trigger": {
+        "android": "adb shell 'am start -W -a android.intent.action.VIEW -d \"{{DEEP_LINK_URL}}\" {{PACKAGE_NAME}}'"
+      },
+      "checks": [
+        {
+          "id": "open_url_logged",
+          "description": "App received the deep link URL",
+          "type": "log_contains",
+          "pattern": "[AF_QA][openURL] deep_link_value=qa_deeplink_bg"
+        },
+        {
+          "id": "deeplink_callback",
+          "description": "onDeepLinking callback fires",
+          "type": "log_contains",
+          "pattern": "[AF_QA][CALLBACK][onDeepLinking]"
+        },
+        {
+          "id": "deeplink_value",
+          "description": "onDeepLinking resolves deepLinkValue=qa_deeplink_bg",
+          "type": "log_contains",
+          "pattern": "deepLinkValue=qa_deeplink_bg"
+        },
+        {
+          "id": "no_fatal_errors",
+          "description": "No fatal exceptions after deep link",
+          "type": "absent",
+          "patterns": ["FATAL EXCEPTION", "Fatal Exception"]
+        }
+      ]
+    }
+  ],
+
+  "report": {
+    "output_dir": ".af-e2e/reports/"
+  }
+}
