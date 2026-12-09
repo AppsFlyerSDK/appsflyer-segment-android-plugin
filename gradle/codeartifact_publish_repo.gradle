@@ -1,0 +1,29 @@
+// Shared maven-publish repository for publishing to AWS CodeArtifact.
+// All repository coordinates and credentials come from environment variables
+// so no internal AWS account IDs, endpoints, or tokens live in this repo.
+//
+// Required at publish time (e.g. via .github/bash_scripts/publish.sh):
+//   CODEARTIFACT_REPO_URL
+//   CODEARTIFACT_AUTH_TOKEN
+
+def codeArtifactUrl = System.getenv("CODEARTIFACT_REPO_URL")
+def codeArtifactToken = System.getenv("CODEARTIFACT_AUTH_TOKEN")
+
+ext.codeArtifactPublishRepo = { repo ->
+    repo.url = codeArtifactUrl ?: "https://codeartifact.invalid/"
+    repo.credentials {
+        username = "aws"
+        password = codeArtifactToken
+    }
+    repo.authentication { basic(BasicAuthentication) }
+}
+
+// Fail at publish time only — local assemble/sync/publishToMavenLocal still configure.
+gradle.taskGraph.whenReady { graph ->
+    def publishing = graph.allTasks.any {
+        it instanceof org.gradle.api.publish.maven.tasks.PublishToMavenRepository
+    }
+    if (publishing && (!codeArtifactUrl || !codeArtifactToken)) {
+        throw new GradleException('CODEARTIFACT_REPO_URL and CODEARTIFACT_AUTH_TOKEN are required to publish')
+    }
+}
