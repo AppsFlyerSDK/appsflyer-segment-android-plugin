@@ -1,11 +1,24 @@
 <resources>
     <string name="app_name">Segment Test App</string>
-    <string name="collecting_conversion_data">Collecting conversion data...</string>
-    <string name="track_event">Track Event!</string>
-    <string name="key">Key</string>
-    <string name="value">Value</string>
-    <string name="del">Del</string>
-    <string name="appsflyer_logo">AppsFlyer Logo</string>
-    <string name="segment_logo">Segment Logo</string>
-    <string name="add">Add</string>
+    <string name="header_title">AF × Segment</string>
+    <string name="header_subtitle">Verify AppsFlyer attribution and Segment event bridging</string>
+    <string name="sdk_version_default">AppsFlyer</string>
+    <string name="sdk_version_format">AppsFlyer %1$s</string>
+    <string name="toast_tracked_format">Tracked %1$s</string>
+    <string name="section_conversion">Conversion</string>
+    <string name="conversion_placeholder">Waiting for conversion data…</string>
+    <string name="caption_conversion">Install conversion from AppsFlyer</string>
+    <string name="section_track">Track</string>
+    <string name="action_track_purchase">Track purchase</string>
+    <string name="action_track_event">Track event</string>
+    <string name="action_track_custom">Track custom</string>
+    <string name="field_name">Name</string>
+    <string name="field_properties">Properties</string>
+    <string name="hint_event_name">Event name</string>
+    <string name="hint_properties_json">{\"foo\":\"bar\"}</string>
+    <string name="caption_track">Events go Segment → AppsFlyer destination</string>
+    <string name="section_deeplink">Deeplink</string>
+    <string name="deeplink_placeholder">No deeplink yet</string>
+    <string name="caption_deeplink">Summary stays here; a found link also opens a sheet</string>
+    <string name="action_done">Done</string>
 </resources>

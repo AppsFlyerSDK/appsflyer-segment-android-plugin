@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#7cc813</color>
-    <color name="colorPrimaryDark">#0288d1</color>
-    <color name="colorAccent">#0090d0</color>
+    <color name="sample_page">#F5F7FA</color>
+    <color name="sample_card">#FFFFFF</color>
+    <color name="sample_field_bg">#59ECEFF4</color>
+    <color name="sample_primary">#111827</color>
+    <color name="sample_secondary">#4B5565</color>
+    <color name="sample_muted">#6B7487</color>
+    <color name="sample_accent">#1D4ED8</color>
+    <color name="sample_accent_pressed">#1E40AF</color>
+    <color name="sample_live">#16A34A</color>
+    <color name="sample_hairline">#14111827</color>
+    <color name="sample_pressed">#0F111827</color>
+    <color name="sample_toast_bg">#EB111827</color>
 </resources>

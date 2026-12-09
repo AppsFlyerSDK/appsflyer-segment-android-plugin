@@ -1,32 +1,69 @@
-apply plugin: 'com.android.application'
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def dotEnv = [:]
+def envFile = file('.env')
+if (envFile.exists()) {
+    envFile.eachLine('UTF-8') { rawLine ->
+        def line = rawLine.trim()
+        if (!line || line.startsWith('#')) return
+        def idx = line.indexOf('=')
+        if (idx <= 0) return
+        def k = line.substring(0, idx).trim()
+        def v = line.substring(idx + 1).trim()
+        if (v.length() >= 2 && ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'")))) {
+            v = v.substring(1, v.length() - 1)
+        }
+        dotEnv[k] = v
+    }
+}
+
+def envString = { String key ->
+    def val = dotEnv[key] ?: System.getenv(key) ?: ''
+    return '"' + val.replace('\\', '\\\\').replace('"', '\\"') + '"'
+}
 
 android {
-    compileSdk 34
+    namespace 'com.appsflyer.segment.app'
+    compileSdk 35
+
+    buildFeatures {
+        buildConfig true
+    }
 
     defaultConfig {
         applicationId "com.appsflyer.segment.app"
-        minSdk 19
-        targetSdk 34
+        minSdk 21
+        targetSdk 35
         versionCode 1
         versionName "1.0"
+        buildConfigField "String", "AF_DEV_KEY", envString("AF_DEV_KEY")
+        buildConfigField "String", "SEGMENT_WRITE_KEY", envString("SEGMENT_WRITE_KEY")
     }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
     }
 }
 
 dependencies {
-//    implementation 'com.appsflyer:segment-android-integration:6.17.5'
     implementation project(path: ':app')
-    implementation 'com.android.support:appcompat-v7:28.0.0'
-    implementation 'com.segment.analytics.android:analytics:4.+'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.segment.analytics.kotlin:android:1.27.0'
     implementation 'com.android.installreferrer:installreferrer:2.2'
 
     testImplementation 'junit:junit:4.13.2'
