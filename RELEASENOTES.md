@@ -1,3 +1,12 @@
+### 7.1.0
+* **Breaking:** Rebuilt the integration on Segment `Analytics-Kotlin` (`com.segment.analytics.kotlin:android:1.x`) and AppsFlyer Android SDK `v7.1.0` (`minSdk 21`).
+* **Breaking:** Moved AppsFlyer initialization, `start()`, debug log, conversion/deep link listener ownership, and `customerUserId`/`currencyCode` writes to the host app. Removed `AppsflyerIntegration`, manual mode, and static listener hooks.
+* **Breaking:** Organic installs now send `Organic Install` (no properties) instead of `Install Attributed`. Update any downstream Segment rules that expect `Install Attributed` for organic installs.
+* **Breaking:** Removed the 6.x `Deep Link Opened` event (app-open attribution). The SDK v7 adapter channel has no app-open attribution callback.
+* Added bridge-only `AppsFlyerDestination` using AppsFlyer SDK v7 `AdapterListener` and `AdapterReporter` (`reportPluginInfo` and `reportEvent`).
+* Added `Organic Install`, `Direct Deep Link`, and `Deferred Deep Link` Segment event forwarding, pending conversion buffering until `trackAttributionData` enables, and loopback filtering for internal Segment events.
+* Preserved independent `revenue` -> `af_revenue`, `price` -> `af_price`, and `currency` -> `af_currency` mapping while rejecting invalid/boolean numeric values.
+
 ### 6.17.5
 * Update Android SDK to v6.17.5
 
