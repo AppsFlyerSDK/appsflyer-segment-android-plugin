@@ -1,25 +1,39 @@
-apply plugin: 'com.android.library'
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
 
 android {
-    compileSdk 33
+    namespace 'com.segment.analytics.kotlin.destinations.appsflyer'
+    compileSdk 35
 
     defaultConfig {
-        minSdk 19
-        targetSdk 33
-        versionCode 1
-        versionName "1.0"
-        testApplicationId "com.example.test"
+        minSdk 21
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+        freeCompilerArgs += ['-module-name', 'segment-android-integration']
+    }
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+            withJavadocJar()
+        }
     }
 
     testOptions {
@@ -29,7 +43,6 @@ android {
                     exceptionFormat = "full"
                     events "PASSED", "FAILED", "SKIPPED"
                 }
-                forkEvery 1
             }
             includeAndroidResources = true
             returnDefaultValues = true
@@ -38,28 +51,14 @@ android {
 }
 
 dependencies {
-    api 'com.appsflyer:af-android-sdk:6.17.5'
-    compileOnly 'com.segment.analytics.android:analytics:4.+'
-    compileOnly 'com.android.installreferrer:installreferrer:2.2'
-
-    testImplementation 'androidx.test:core:1.6.1'
-    testImplementation 'androidx.test.ext:junit:1.2.1'
-    testImplementation 'com.android.installreferrer:installreferrer:2.2'
+    api 'com.appsflyer:af-android-sdk:7.1.0'
+    compileOnly 'com.segment.analytics.kotlin:android:1.27.0'
 
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.mockito:mockito-core:4.2.0'
-    testImplementation 'org.robolectric:robolectric:4.9.2'
-
-    testImplementation 'com.segment.analytics.android:analytics:4.+'
-    testImplementation 'com.segment.analytics.android:analytics-tests:4.+'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.test:core:1.6.1'
+    testImplementation 'com.segment.analytics.kotlin:android:1.27.0'
 }
 
-tasks.withType(Test) {
-    testLogging {
-        exceptionFormat "full"
-        events "started", "skipped", "passed", "failed"
-        showStandardStreams true
-    }
-}
-
-apply from:file("publish.gradle")
+apply from: file("publish.gradle")
